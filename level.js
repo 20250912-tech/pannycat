@@ -83,18 +83,19 @@ window.Level = (function () {
 
   // ---------- 레벨업 팝업 ----------
   var SEEN_KEY = 'panny-level-seen';
-  // 단계별 그림·문구 (Figma 레벨1~5). 6레벨 이상은 5단계 그림을 그대로 씀.
+  // 단계별 그림·문구 (Figma 레벨1~5: 2366:23245 · 23266 · 23287 · 23336 · 23394). 6레벨 이상은 5단계 그림을 그대로 씀.
+  // subGap: 레벨 숫자 ↔ 문구 간격, artGap: 문구 ↔ 그림 간격 (Figma 값)
   // home: 메인 홈 캐릭터 (높이 185 기준 크기) — 레벨이 오르면 홈의 패니도 같은 보금자리로 바뀜
   var STAGES = [
-    { img: 'assets/levelup/panny-lv1.png', w: 125, h: 122, sub: '패니의 새로운 시작이에요!', caption: '패니가 새로운 보금자리를 기다리고 있어요.',
+    { img: 'assets/levelup/panny-lv1.png', w: 125, h: 122, sub: '패니의 새로운 시작이에요!', subGap: 10, artGap: 24,
       home: { img: 'assets/home/panny-level1.png', w: 155, h: 185, alt: '돌계단 위에 앉아 눈을 감고 있는 검은 고양이 패니' } },
-    { img: 'assets/levelup/panny-lv2.png', w: 125, h: 122, sub: '새로운 보금자리 획득!', caption: '패니에게 아늑한 상자가 생겼어요.',
+    { img: 'assets/levelup/panny-lv2.png', w: 125, h: 122, sub: '패니에게 아늑한 상자가 생겼어요!', subGap: 12, artGap: 24,
       home: { img: 'assets/levelup/panny-lv2.png', w: 190, h: 185, alt: '아늑한 상자 안에 들어가 있는 검은 고양이 패니' } },
-    { img: 'assets/levelup/panny-lv3.png', w: 125, h: 127, sub: '새로운 보금자리 획득!', caption: '패니에게 푹신한 방석이 생겼어요!',
+    { img: 'assets/levelup/panny-lv3.png', w: 125, h: 127, sub: '패니에게 푹신한 방석이 생겼어요!', subGap: 12, artGap: 24,
       home: { img: 'assets/levelup/panny-lv3.png', w: 182, h: 185, alt: '푹신한 방석 위에 앉아 있는 검은 고양이 패니' } },
-    { img: 'assets/levelup/panny-lv4.png', w: 209, h: 130, sub: '새로운 보금자리 획득!', caption: '패니에게 포근한 잠자리가 생겼어요!',
+    { img: 'assets/levelup/panny-lv4.png', w: 209, h: 130, sub: '패니에게 포근한 잠자리가 생겼어요!', subGap: 12, artGap: 18,
       home: { img: 'assets/levelup/panny-lv4.png', w: 297, h: 185, alt: '포근한 베개를 베고 잠든 검은 고양이 패니' } },
-    { img: 'assets/levelup/panny-lv5.png', w: 151, h: 135, sub: '새로운 보금자리 획득!', caption: '패니에게 멋진 캣타워가 생겼어요!',
+    { img: 'assets/levelup/panny-lv5.png', w: 151, h: 135, sub: '패니에게 멋진 캣타워가 생겼어요!', subGap: 12, artGap: 20,
       home: { img: 'assets/levelup/panny-lv5.png', w: 207, h: 185, alt: '멋진 캣타워에 올라 있는 검은 고양이 패니' } }
   ];
   function stage(level) { return STAGES[Math.max(1, Math.min(level, STAGES.length)) - 1]; }
@@ -125,7 +126,9 @@ window.Level = (function () {
     var stage = STAGES[Math.min(st.level, STAGES.length) - 1];
     // 레벨업 창이 뜨는 순간 홈 캐릭터 등 화면 속 패니도 새 레벨로 바뀌도록 알림
     document.dispatchEvent(new CustomEvent('panny:levelup', { detail: { level: st.level } }));
-    var into = st.points % PER_LEVEL;
+    // 마지막 단계(Lv.5 이상)는 진행 바를 가득 채우고 완료 문구 (Figma 2366:23394)
+    var done = st.level >= STAGES.length;
+    var into = done ? PER_LEVEL : st.points % PER_LEVEL;
     var left = PER_LEVEL - into;
 
     // 화면 프레임(body 의 첫 요소) 위에 덮음
@@ -140,13 +143,12 @@ window.Level = (function () {
         '<div class="lvup__badge" aria-hidden="true">level up</div>' +
         '<div class="lvup__card">' +
           '<h2 class="lvup__title" id="lvup-title"><span>Level Up</span><strong>' + st.level + '</strong></h2>' +
-          '<p class="lvup__sub">' + stage.sub + '</p>' +
-          '<div class="lvup__art"><img src="' + stage.img + '" width="' + stage.w + '" height="' + stage.h + '" alt="" /></div>' +
-          '<p class="lvup__caption">' + stage.caption + '</p>' +
+          '<p class="lvup__sub" style="margin-top:' + stage.subGap + 'px">' + stage.sub + '</p>' +
+          '<div class="lvup__art" style="margin-top:' + stage.artGap + 'px"><img src="' + stage.img + '" width="' + stage.w + '" height="' + stage.h + '" alt="" /></div>' +
           '<div class="lvup__progress">' +
             '<div class="lvup__progress-head"><span>다음 레벨까지</span><b>' + into + '/' + PER_LEVEL + '</b></div>' +
             '<div class="lvup__track" role="progressbar" aria-label="다음 레벨까지 경험치" aria-valuemin="0" aria-valuemax="' + PER_LEVEL + '" aria-valuenow="' + into + '"><div class="lvup__fill" style="width:0"></div></div>' +
-            '<p class="lvup__hint">' + left + '점을 더 모으면 다음 단계로 성장해요.</p>' +
+            '<p class="lvup__hint">' + (done ? '패니가 모든 성장 단계를 완료했어요!' : left + '점을 더 모으면 다음 단계로 성장해요.') + '</p>' +
           '</div>' +
           '<div class="lvup__btns">' +
             '<button type="button" class="lvup__btn" data-lvup="share">자랑하기</button>' +
@@ -180,7 +182,7 @@ window.Level = (function () {
       var btn = e.target.closest('[data-lvup]');
       if (!btn) return;
       if (btn.dataset.lvup === 'close') return close();
-      var text = '패니가 Lv. ' + st.level + '이 되었어요! ' + stage.caption;
+      var text = '패니가 Lv. ' + st.level + '이 되었어요! ' + stage.sub;
       if (navigator.share) {
         navigator.share({ title: '패니 레벨업', text: text }).catch(function () { /* 취소 무시 */ });
       } else if (navigator.clipboard) {

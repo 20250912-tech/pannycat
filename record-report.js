@@ -1,5 +1,5 @@
 // 기록 리포트 (Figma 1:3702) — 월~일 한 주 단위
-// 이번 주 인사이트는 일주일치(7일 모두) 기록이 있을 때만 보여줌
+// 이번 주 인사이트는 그 주(월~일)에 기록된 활동만으로 만들고, 활동이 하나도 없을 때만 숨김
 // 알림 설정하기 → 바텀시트(Figma 63:5561), 시간·요일은 notify.js(마이페이지 알림 설정) 그대로
 (function () {
   var S = RecordStore;
@@ -174,30 +174,90 @@
     function most(map) {
       return Object.keys(map).sort(function (a, b) { return map[b] - map[a]; })[0] || null;
     }
-    return { type: best(byType), time: best(byTime), busyTime: most(timeCount) };
+    // 불안이 높았던(활동 전 4 이상) 기록에서 효과 좋은 활동 순서
+    var highType = {};
+    week.forEach(function (e) {
+      if (typeof e.anxiety !== 'number' || typeof e.anxietyBefore !== 'number' || e.anxietyBefore < 4) return;
+      var m = highType[e.type] || (highType[e.type] = { sum: 0, n: 0 });
+      m.sum += e.anxietyBefore - e.anxiety; m.n += 1;
+    });
+    var highOrder = Object.keys(highType)
+      .filter(function (k) { return highType[k].sum / highType[k].n > 0; })
+      .sort(function (a, b) { return highType[b].sum / highType[b].n - highType[a].sum / highType[a].n; });
+
+    // 가장 효과적인 활동이 가장 잘 들었던 요일과 그 시간대
+    var type = best(byType), bestDay = null, bestWhen = null;
+    if (type) {
+      var byDow = {};
+      week.forEach(function (e) {
+        if (e.type !== type || typeof e.anxiety !== 'number' || typeof e.anxietyBefore !== 'number') return;
+        var dow = (new Date(e.at).getDay() + 6) % 7;
+        var m = byDow[dow] || (byDow[dow] = { sum: 0, n: 0, whens: {} });
+        m.sum += e.anxietyBefore - e.anxiety; m.n += 1;
+        var w = dayPart(e.at);
+        m.whens[w] = (m.whens[w] || 0) + 1;
+      });
+      var d = best(byDow);
+      if (d != null) { bestDay = +d; bestWhen = most(byDow[d].whens); }
+    }
+    return { type: type, time: best(byTime), busyTime: most(timeCount), highOrder: highOrder, day: bestDay, when: bestWhen };
   }
 
-  // ---------- 이번 주 인사이트 (7일 모두 기록했을 때만) ----------
+  function dayPart(ts) {
+    var h = new Date(ts).getHours();
+    if (h < 6) return '새벽';
+    if (h < 11) return '아침';
+    if (h < 14) return '점심';
+    if (h < 18) return '오후';
+    return '저녁';
+  }
+
+  // 받침 유무에 따라 조사 고르기 (이/가)
+  function josa(word, withJong, without) {
+    var c = word.charCodeAt(word.length - 1);
+    var has = c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 > 0;
+    return word + (has ? withJong : without);
+  }
+
+  // ---------- 이번 주 인사이트 (그 주에 활동이 하나라도 있으면, 그 주 기록만으로) ----------
   function renderInsight(byDay, week, eff) {
-    var full = byDay.every(function (l) { return l.length > 0; });
-    $('insight').hidden = !full;
-    if (!full) return;
+    $('insight').hidden = week.length === 0;
+    if (!week.length) return;
+    var days = byDay.filter(function (l) { return l.length; }).length;
     var lines = [];
     if (eff.time) lines.push(eff.time + '에 한 활동 후 불안이 가장 많이 줄었어요.');
     else if (eff.busyTime) lines.push(eff.busyTime + '에 활동을 가장 많이 했어요.');
-    if (eff.type) lines.push('불안을 낮추는 데엔 ' + S.TYPES[eff.type].label + '이 가장 효과적이었어요.');
-    else lines.push('일주일 동안 빠짐없이 마음을 돌봤어요. 정말 잘했어요!');
+    var label = function (t) { return S.TYPES[t].label; };
+    if (eff.highOrder.length >= 2) {
+      lines.push('불안이 높은 날엔 ' + label(eff.highOrder[0]) + ', ' + label(eff.highOrder[1]) + ' 순서가 효과적이었어요.');
+    } else if (eff.highOrder.length === 1) {
+      lines.push('불안이 높은 날엔 ' + josa(label(eff.highOrder[0]), '이', '가') + ' 효과적이었어요.');
+    } else if (eff.type) {
+      lines.push('불안을 낮추는 데엔 ' + josa(label(eff.type), '이', '가') + ' 가장 효과적이었어요.');
+    } else {
+      lines.push(days === 7
+        ? '일주일 동안 빠짐없이 마음을 돌봤어요. 정말 잘했어요!'
+        : '이번 주 ' + days + '일 동안 ' + week.length + '번 마음을 돌봤어요.');
+    }
     $('insight-text').textContent = lines.join('\n');
   }
 
   // ---------- 제안 ----------
   function renderSuggest(daily, eff) {
+    // Figma 2374:23346: "월요일 점심 호흡 3분을 진행해 볼까요?\n호흡 활동이 불안 관리에 효과적이었던 날이에요."
     var act = eff.type ? S.TYPES[eff.type].label : '호흡';
-    var maxI = -1;
-    daily.forEach(function (v, i) { if (v != null && (maxI < 0 || v >= daily[maxI])) maxI = i; });
-    $('suggest-text').textContent = maxI >= 0 && daily[maxI] >= 3
-      ? DOW[maxI] + '요일 아침 ' + act + ' 3분으로 시작해 볼까요? 불안이 높았던 요일이에요.'
-      : '하루 한 번, ' + act + ' 3분으로 마음을 돌봐 볼까요? 정해둔 시간에 알려드릴게요.';
+    var text;
+    if (eff.type && eff.day != null) {
+      text = DOW[eff.day] + '요일 ' + (eff.when ? eff.when + ' ' : '') + act + ' 3분을 진행해 볼까요?\n' +
+        act + ' 활동이 불안 관리에 효과적이었던 날이에요.';
+    } else {
+      var maxI = -1;
+      daily.forEach(function (v, i) { if (v != null && (maxI < 0 || v >= daily[maxI])) maxI = i; });
+      text = maxI >= 0 && daily[maxI] >= 3
+        ? DOW[maxI] + '요일 아침 ' + act + ' 3분을 진행해 볼까요?\n불안이 높았던 요일이에요.'
+        : '하루 한 번, ' + act + ' 3분을 진행해 볼까요?\n정해둔 시간에 알려드릴게요.';
+    }
+    $('suggest-text').textContent = text;
   }
 
   $('wk-prev').addEventListener('click', function () { monday = S.addDays(monday, -7); render(); });

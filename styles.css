@@ -1995,7 +1995,17 @@ button.set-row, a.set-row { cursor: var(--cursor-pointer); }
 
 button.btn-primary { border: 0; font-family: inherit; cursor: var(--cursor-pointer); }
 .btn-primary.done__btn { margin-top: 12px; }
-.btn-primary.saved__btn { margin-top: 21px; }
+/* 진행_버튼 (2366:23233): 172×57 버튼 2개, 간격 10 */
+.saved__btns {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  max-width: 354px;
+  margin-top: 21px;
+  flex-shrink: 0;
+}
+.btn-primary.saved__btn { flex: 1 1 0; min-width: 0; max-width: 172px; margin-top: 0; }
+.btn-primary.saved__btn--home { background: var(--white); color: var(--main2); }
 
 /* =====================================================================
    활동 완료_저장 (Figma 호흡 2007:18584 · 그라운딩 1893:13435 · 바디스캔 1893:13465 · 확언 1976:12511)
@@ -4801,7 +4811,7 @@ body.page-sos { background: #000; }
 
 .rp-suggest { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--rec-purple); border-radius: 15px; background: var(--white); }
 .rp-suggest__title { margin: 0; font-weight: 700; font-size: 15px; line-height: normal; color: var(--main); }
-.rp-suggest__text { margin: 0; font-size: 13px; line-height: 20px; color: var(--rec-text2); }
+.rp-suggest__text { margin: 0; font-size: 13px; line-height: 20px; color: var(--rec-text2); white-space: pre-line; }
 .rp-suggest__btn {
   height: 48px;
   padding: 14px 20px;
@@ -4888,6 +4898,7 @@ body.page-sos { background: #000; }
   display: flex;
   flex-direction: column;
   align-items: center;
+  height: 441px;                       /* Figma 317×441 */
   padding: 41px 25px 23px;
   border-radius: 16px;
   background: var(--white);
@@ -4900,32 +4911,25 @@ body.page-sos { background: #000; }
   color: #9b87f5;
 }
 .lvup__title span { display: block; font-size: 24px; line-height: 29px; }
-.lvup__title strong { display: block; font-size: 30px; line-height: 36px; }
-.lvup__sub {
-  margin: 7px 0 0;
+.lvup__title strong { display: block; margin-top: -6px; font-size: 30px; line-height: 36px; }   /* Figma mb -6 */
+.lvup__sub {                          /* 레벨 숫자 아래 간격은 단계별로 level.js 에서 지정 */
+  margin: 12px 0 0;
   font-weight: 700;
   font-size: 17px;
-  line-height: 20px;
+  line-height: 15px;
+  white-space: nowrap;
   color: #9b87f5;
 }
-.lvup__art {
+.lvup__art {                          /* 문구 아래 간격은 단계별로 level.js 에서 지정 */
   display: flex;
-  align-items: flex-end;
   justify-content: center;
-  height: 135px;
-  margin-top: 6px;
+  margin-top: 24px;
 }
-.lvup__art img { max-width: 100%; height: auto; }
-.lvup__caption {
-  margin: 0;
-  font-size: 9px;
-  line-height: 15px;
-  color: #555263;
-}
-.lvup__progress {
+.lvup__art img { display: block; max-width: 100%; height: auto; }
+.lvup__progress {                     /* 카드 top 309 — 버튼 위 27 */
   width: 239px;
   max-width: 100%;
-  margin-top: 36px;
+  margin-top: auto;
   text-align: left;
 }
 .lvup__progress-head {
@@ -4937,18 +4941,18 @@ body.page-sos { background: #000; }
   font-size: 9px;
   color: #000;
 }
-.lvup__progress-head b { font-weight: 600; font-size: 16px; line-height: 19px; color: #9b87f5; }
+.lvup__progress-head b { font-weight: 600; font-size: 16px; line-height: 19px; color: var(--gray2, #7e7a8f); }
 .lvup__track {
   height: 8px;
   margin-top: 4px;
   border-radius: 8px;
-  background: #ebebeb;
+  background: #eaeaea;
   overflow: hidden;
 }
 .lvup__fill {
   height: 100%;
   border-radius: 8px;
-  background: #9b87f5;
+  background: var(--gray2, #7e7a8f);
   transition: width 0.8s ease-out 0.3s;
 }
 .lvup__hint {
@@ -4962,7 +4966,7 @@ body.page-sos { background: #000; }
   display: flex;
   gap: 9px;
   width: 100%;
-  margin-top: 20px;
+  margin-top: 27px;
 }
 .lvup__btn {
   flex: 1 1 0;
