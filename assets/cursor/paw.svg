@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 40 40" fill="none">
+  <!-- Figma 118:5809 "발바닥" (파일 2Ned1OHMy3MwjhORcRMvAN) — 부품 5개를 한 장으로 합침 · 16px · 더 옅은 반투명 연보라(최대한 눈에 안 띄게) -->
+  <g fill="#9B87F5" fill-opacity="0.4" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke">
+    <path transform="translate(12.01 18.58)" d="M8 0.00292969C10.4639 -0.0993276 15.5066 2.12067 15.9941 8.98926C16.0748 10.1266 15.2459 11.6769 13.8975 12.1826C10.9354 13.011 10.1323 11.6408 8 11.6406C5.86759 11.6406 5.06442 13.0109 2.10254 12.1826C0.753985 11.677 -0.0748451 10.1266 0.00585938 8.98926C0.49347 2.1204 5.53618 -0.0995346 8 0.00292969Z"/>
+    <ellipse cx="0" cy="0" rx="3.17489" ry="3.72863" transform="translate(9.339 19.5605) rotate(-16.5) skewX(1.86)"/>
+    <ellipse cx="15.55849" cy="13.39394" rx="3.54849" ry="4.42394"/>
+    <ellipse cx="24.44849" cy="13.39394" rx="3.54849" ry="4.42394"/>
+    <ellipse cx="0" cy="0" rx="3.17489" ry="3.72863" transform="translate(30.659 19.5605) rotate(16.5) skewX(-1.86)"/>
+  </g>
+</svg>

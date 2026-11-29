@@ -5589,3 +5589,167 @@ body.page-sos { background: #000; }
 @media (prefers-reduced-motion: reduce) {
   .aff-mic.is-listening::before, .aff-mic.is-listening .aff-mic__icon--wave, .chip.aff-chip.is-wrong { animation: none; }
 }
+
+/* =====================================================================
+   긴급호흡_완료2 (Figma 2222:21216) · 긴급호흡_완료3 (Figma 2222:21196)
+   ===================================================================== */
+/* ---------- 한번 더 호흡할까요? ---------- */
+.sos-again__head {                                                /* top 149 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-top: 87px;
+}
+.sos-again__sub { margin: 0; font-weight: 600; font-size: 18px; line-height: 1.3; }
+.sos-again__title { margin: 0; font-weight: 700; font-size: 25px; line-height: 1.3; word-break: keep-all; }
+
+.sos-again__actions {                                             /* 301 × 63 ×2, top 375, 간격 25 */
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  width: 100%;
+  max-width: 301px;
+  margin-top: 164px;
+}
+.sos-again__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 63px;
+  padding: 9px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(129, 117, 146, 0.13);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: normal;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+}
+.sos-again__btn--primary { background: rgba(155, 134, 244, 0.53); border-color: rgba(196, 187, 238, 0.45); }
+.sos-again__btn:hover { background: rgba(155, 135, 245, 0.28); border-color: rgba(155, 135, 245, 0.6); }
+.sos-again__btn--primary:hover { background: rgba(155, 134, 244, 0.65); }
+.sos-again__btn:active { transform: scale(0.98); }
+.sos-again__btn:focus-visible { outline: 3px solid #c4bbee; outline-offset: 2px; }
+
+/* ---------- 5초 후 한번 더 호흡 ---------- */
+.sos-recount__title {                                             /* 25px, top 149 */
+  margin: 87px 0 0;
+  font-weight: 700;
+  font-size: 25px;
+  line-height: 30px;
+  word-break: keep-all;
+}
+.sos-recount__title span { font-variant-numeric: tabular-nums; }
+
+.sos-recount__timer {                                             /* 287 × 287 @ top 259 */
+  position: relative;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 287px;
+  height: 287px;
+  margin-top: 50px;
+}
+.sos-recount__halo,
+.sos-recount__wave {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  border-radius: 50%;
+  pointer-events: none;
+  /* 가운데 197 원 안쪽은 뚫어서 화면 배경(어두운 남색)이 그대로 보이게 */
+  -webkit-mask: radial-gradient(circle, transparent 95px, #000 95.5px);
+  mask: radial-gradient(circle, transparent 95px, #000 95.5px);
+}
+.sos-recount__halo--blur {                                        /* 287, 번짐 */
+  width: 287px; height: 287px; margin: -143.5px;
+  background: rgba(133, 107, 248, 0.19);
+  filter: blur(7.71px);
+  animation: sos-halo 2s ease-in-out infinite;
+}
+.sos-recount__halo--mid {                                         /* 252.73 */
+  width: 252.73px; height: 252.73px; margin: -126.37px;
+  background: rgba(133, 107, 248, 0.19);
+  animation: sos-halo 2s ease-in-out 0.15s infinite;
+}
+.sos-recount__halo--in {                                          /* 222.75 */
+  width: 222.75px; height: 222.75px; margin: -111.38px;
+  background: rgba(133, 107, 248, 0.33);
+  animation: sos-halo 2s ease-in-out 0.3s infinite;
+}
+@keyframes sos-halo {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+/* 원 가장자리에서 바깥으로 퍼지는 그라데이션 파동 (1초 간격) */
+.sos-recount__wave {
+  width: 197px; height: 197px; margin: -98.5px;
+  background: radial-gradient(closest-side, rgba(133, 107, 248, 0) 62%, rgba(133, 107, 248, 0.22) 80%, rgba(196, 187, 238, 0.12) 92%, rgba(133, 107, 248, 0) 100%);
+  opacity: 0;
+  animation: sos-wave 3s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.sos-recount__wave:nth-of-type(5) { animation-delay: 1s; }
+.sos-recount__wave:nth-of-type(6) { animation-delay: 2s; }
+/* 크기로 키움(transform 아님) → 가운데 구멍 크기가 고정돼 원 안쪽은 늘 비어 있음 */
+@keyframes sos-wave {
+  0%   { width: 197px; height: 197px; margin: -98.5px; opacity: 0; }
+  12%  { opacity: 0.5; }
+  100% { width: 345px; height: 345px; margin: -172.5px; opacity: 0; }
+}
+
+.sos-recount__disc {                                              /* 197 원 — 가운데는 비우고 테두리(흰 트랙 + 보라 호)만 */
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 197px;
+  height: 197px;
+  border-radius: 50%;
+  box-shadow: 0 0 18px rgba(133, 107, 248, 0.2);
+}
+.sos-recount__ring {
+  position: absolute;
+  inset: 0;
+  /* 호의 끝을 아래쪽(약 6시 방향)에 고정하고, 시간이 줄면 왼쪽→위→오른쪽 순으로 짧아짐 */
+  transform: rotate(97deg) scaleY(-1);
+  overflow: visible;
+  filter: drop-shadow(0 0 3px rgba(51, 28, 78, 0.18));
+}
+.sos-recount__track { fill: none; stroke: rgba(255, 255, 255, 0.93); stroke-width: 20; }
+.sos-recount__arc {
+  fill: none;
+  stroke: #856bf8;
+  stroke-width: 20;
+  stroke-linecap: round;
+}
+.sos-recount__arc.is-ticking { transition: stroke-dashoffset 0.1s linear; }
+.sos-recount__num {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  margin: 0 0 0 19px;                                             /* '5' 를 원 가운데에, '초' 는 오른쪽에 */
+  font-weight: 800;
+  font-size: 85.67px;
+  line-height: 1;
+  color: #856bf8;
+  font-variant-numeric: tabular-nums;
+}
+.sos-recount__num small { margin-left: 1px; font-weight: 600; font-size: 21.42px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sos-recount__halo, .sos-recount__wave { animation: none; }
+}
+
+.sos-recount .sos__now { background: rgba(88, 78, 145, 0.88); }
+.sos-recount .sos__now:active { background: rgba(105, 94, 170, 0.95); }
+.sos-recount .sos__now:focus-visible,
+.sos-recount .sos-slide__knob:focus-visible { outline-color: #c4bbee; }
+.sos-recount .sos-slide__knob {
+  background:
+    radial-gradient(circle at 10% 19%, rgba(0, 0, 0, 0.35) 51%, rgba(124, 46, 233, 0.35) 100%),
+    #170f40;
+}

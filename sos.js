@@ -1,14 +1,27 @@
-// 긴급화면 (Figma 1:1776)
-// - 10초 카운트다운 후 긴급화면_호흡으로 자동 이동
+// 긴급화면 (Figma 1:1776) · 긴급호흡_완료3 (Figma 2222:21196) 공용
+// - 카운트다운 후 다음 화면으로 자동 이동
 // - 즉시 실행: 바로 이동
-// - 밀어서 중단: 손잡이를 끝까지 밀면 홈으로 (미는 동안은 카운트다운 멈춤)
+// - 밀어서 중단: 손잡이를 끝까지 밀면 중단 화면으로 (미는 동안은 카운트다운 멈춤)
+// <main data-count="초" data-next="이동할 화면" data-stop="중단 시 화면"> 으로 설정 (기본: 10초 · 긴급 호흡 · 홈)
 (function () {
-  const NEXT = 'sos-breathing.html';
-  const HOME = 'home.html';
-  const TOTAL = 10;
+  const cfg = document.querySelector('main').dataset;
+  const NEXT = cfg.next || 'sos-breathing.html';
+  const HOME = cfg.stop || 'home.html';
+  const TOTAL = Number(cfg.count) || 10;
   const DONE_RATIO = 0.85;   // 이만큼 밀면 중단
 
-  const countEl = document.getElementById('sos-count');
+  const countEls = document.querySelectorAll('[data-sos-count]');
+  const ring = document.getElementById('sos-ring');   // 남은 시간 원형 표시 (있을 때만)
+  const ringLen = ring ? ring.getTotalLength() : 0;
+  const ringMax = Number(cfg.ringMax) || 1;           // 시작할 때 호 길이 (원 전체 = 1)
+  function render(sec) {
+    countEls.forEach((el) => { el.textContent = Math.max(Math.ceil(sec), 0); });
+    if (ring) ring.style.strokeDashoffset = String(ringLen * (1 - ringMax * Math.max(sec, 0) / TOTAL));
+  }
+  if (ring) ring.style.strokeDasharray = String(ringLen);
+  render(TOTAL);
+  // 처음 길이에서 시작하도록, 줄어드는 애니메이션은 첫 화면을 그린 뒤에 켬
+  if (ring) requestAnimationFrame(() => requestAnimationFrame(() => ring.classList.add('is-ticking')));
   const slide = document.getElementById('sos-slide');
   const knob = document.getElementById('sos-knob');
   const text = slide.querySelector('.sos-slide__text');
@@ -33,7 +46,7 @@
     last = now;
     if (!dragging) {
       left -= dt;
-      countEl.textContent = Math.max(Math.ceil(left), 0);
+      render(left);
       if (left <= 0) go(NEXT);
     }
   }
@@ -99,7 +112,7 @@
     leaving = false;
     left = TOTAL;
     last = null;
-    countEl.textContent = TOTAL;
+    render(TOTAL);
     setPos(0, false);
   });
 
