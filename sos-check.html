@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body class="page-sos">
-  <!-- Figma 1:1946 / 2222:21153 "긴급호흡_완료" — 완전히 진정 → 종료(1:1965), 그 외 → 한번 더 호흡?(2222:21216) -->
+  <!-- Figma 1:1946 / 2222:21153 "긴급호흡_완료" — 완전히 진정 → 종료(1:1965), 조금 진정 → 한번 더 호흡?(2222:21216), 아직 → 5초 후 다시 호흡(2222:21196) -->
   <main class="sos sos--purple sos-check" data-node-id="1:1946">
     <!-- 데스크톱 미리보기용 상태바 (실제 모바일 기기에서는 숨김) -->
     <div class="status-bar status-bar--light" aria-hidden="true">
@@ -36,21 +36,20 @@
         <span class="sos-option__emoji" aria-hidden="true">😰</span>아직 진정되지 않았어요.
       </button>
     </div>
-
-    <a class="sos-check__skip" href="home.html" data-node-id="1:1951">지금은 건너뛰기</a>
   </main>
 
   <script src="activity-record.js"></script>
   <script>
     // 고른 상태를 마음기록에 함께 저장한 뒤 이동
     // - 완전히 진정 되었어요(calm 3) → 종료 화면
-    // - 조금 진정 / 아직 진정되지 않았어요 → 한번 더 호흡할지 묻는 화면 (Figma 2222:21216)
+    // - 조금 진정되었어요(calm 2) → 한번 더 호흡할지 묻는 화면 (Figma 2222:21216)
+    // - 아직 진정되지 않았어요(calm 1) → 5초 후 한번 더 호흡 (Figma 2222:21196)
     (function () {
       document.querySelectorAll('.sos-option').forEach(function (btn) {
         btn.addEventListener('click', function () {
           var calm = Number(btn.dataset.calm);
           ActivityRecord.save({ emergency: true, calm: calm, mood: btn.dataset.label });
-          location.href = calm === 3 ? 'sos-done.html' : 'sos-again.html';
+          location.href = calm === 3 ? 'sos-done.html' : calm === 2 ? 'sos-again.html' : 'sos-again-count.html';
         });
       });
     })();

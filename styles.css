@@ -3384,15 +3384,6 @@ body.page-sos { background: #000; }
 .sos-option:focus-visible { outline: 3px solid #c4bbee; outline-offset: 2px; }
 .sos-option__emoji { flex-shrink: 0; font-size: 24px; }
 
-.sos-check__skip {                                                /* top 741 */
-  margin: auto 0 53px;
-  font-size: 12px;
-  line-height: normal;
-  color: var(--main2);
-  text-decoration: none;
-}
-.sos-check__skip:hover { color: rgba(255, 255, 255, 0.6); text-decoration: underline; }
-
 /* ---------- 종료: 수고했어요 ---------- */
 .sos-done { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
 
